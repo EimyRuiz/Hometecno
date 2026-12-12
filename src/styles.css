@@ -40,3 +40,14 @@ input::placeholder,textarea::placeholder{color:#8c9bb0}
 
 /* Evita que los adornos del hero (órbitas y brillo) generen scroll horizontal en celulares */
 html, body { overflow-x: clip; }
+
+/* Encabezado: el estado de scroll llega como html[data-ht-scrolled="1"] (logica.js, sin setState).
+   Solo cambian el fondo (.ht-tab-bg, posicionado en absoluto) y las esquinas; el nav conserva su tamaño. */
+.ht-tab-bg{position:absolute;inset:-1px;z-index:-1;pointer-events:none;border-radius:30px 30px 0 0;background:#111C30;border:1px solid transparent;box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:inset .3s ease,border-radius .3s ease,box-shadow .3s ease,background .3s ease,border-color .3s ease}
+html[data-ht-scrolled="1"] .ht-tab-bg{inset:1px 1px 17px;border-radius:999px;background:rgba(17,28,48,.78);border-color:rgba(150,170,200,.22);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.ht-tabline,.ht-corner{transition:opacity .2s}
+html[data-ht-scrolled="1"] .ht-tabline,html[data-ht-scrolled="1"] .ht-corner{opacity:0}
+/* En celular el menú es un desplegable con su propio fondo (reglas de max-width:900px) */
+@media (max-width:900px){.ht-tab-bg{display:none}}
+/* Hero: el texto deja de recibir clics cuando ya casi salió de pantalla */
+html[data-ht-hero-far="1"] .ht-hero-txt{pointer-events:none}

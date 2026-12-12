@@ -29,7 +29,7 @@ export default function Inicio({ v }) {
               inset: '0',
               borderRadius: '32px',
               pointerEvents: 'none',
-              opacity: v.spaceOp,
+              opacity: 'calc(0.8 + var(--ht-hero-p, 0) * 0.2)',
               background:
                 'radial-gradient(circle at 20% 30%,rgba(255,154,77,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 18%,rgba(201,212,226,.8) 0 1px,transparent 1.5px),radial-gradient(circle at 85% 70%,rgba(255,154,77,.8) 0 1.5px,transparent 2px),radial-gradient(circle at 40% 85%,rgba(201,212,226,.7) 0 1px,transparent 1.5px),radial-gradient(ellipse at 72% 50%,rgba(31,95,168,0.49),transparent 60%)',
               overflow: 'hidden',
@@ -172,6 +172,7 @@ export default function Inicio({ v }) {
           </div>
           <div className="ht-hero-in" style={{ position: 'relative' }}>
             <div
+              className="ht-hero-txt"
               style={{
                 position: 'relative',
                 zIndex: '3',
@@ -181,7 +182,6 @@ export default function Inicio({ v }) {
                 opacity: v.heroTextOp,
                 filter: `blur(${v.heroTextBlur})`,
                 transform: `translateY(${v.heroTextY})`,
-                pointerEvents: v.heroTextPe,
                 transition: 'opacity .15s linear',
               }}
             >

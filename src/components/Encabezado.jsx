@@ -16,7 +16,9 @@ export default function Encabezado({ v }) {
           gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',
           alignItems: 'start',
           gap: '12px',
-          marginBottom: v.hdrMb,
+          // Alto y margen fijos: el estado "scrolled" solo cambia el aspecto (styles.css),
+          // nunca el tamaño, así el contenido de abajo no salta al hacer scroll.
+          marginBottom: '-32px',
         }}
       >
         <a
@@ -58,24 +60,21 @@ export default function Encabezado({ v }) {
           data-open={v.navOpenAttr}
           style={{
             position: 'relative',
+            isolation: 'isolate',
             display: 'flex',
             flexWrap: 'wrap',
             gap: '4px',
-            padding: v.tabPad,
-            borderRadius: v.tabRadius,
-            background: v.tabBg,
-            border: v.tabBorder,
-            boxShadow: v.tabShadow,
-            backdropFilter: 'blur(12px)',
-            transition: 'padding .3s ease,border-radius .3s ease,box-shadow .3s ease,background .3s ease',
+            padding: '8px 8px 24px',
+            borderRadius: '30px 30px 0 0',
+            border: '1px solid transparent',
           }}
         >
+          {/* Fondo de la pestaña: se encoge a "píldora" al hacer scroll sin cambiar el tamaño del nav */}
+          <span className="ht-tab-bg" aria-hidden="true" />
           <span
             className="ht-tabline"
             aria-hidden="true"
             style={{
-              opacity: v.cornerOpacity,
-              transition: 'opacity .2s',
               position: 'absolute',
               left: '-1px',
               right: '-1px',
@@ -91,8 +90,6 @@ export default function Encabezado({ v }) {
             className="ht-corner"
             aria-hidden="true"
             style={{
-              opacity: v.cornerOpacity,
-              transition: 'opacity .2s',
               position: 'absolute',
               left: '-28px',
               bottom: '12px',
@@ -106,8 +103,6 @@ export default function Encabezado({ v }) {
             className="ht-corner"
             aria-hidden="true"
             style={{
-              opacity: v.cornerOpacity,
-              transition: 'opacity .2s',
               position: 'absolute',
               right: '-28px',
               bottom: '12px',

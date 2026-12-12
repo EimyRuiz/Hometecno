@@ -9,7 +9,6 @@ export default class HomeTecnoLogica extends Component {
       open: 2,
       view: 'inicio',
       svcOpen: 3,
-      scrolled: false,
       phase: 0,
       hl: -1,
       phoneHover: false,
@@ -32,7 +31,6 @@ export default class HomeTecnoLogica extends Component {
       bkMode: 0,
       bkDay: 0,
       bkSlot: 0,
-      heroP: 0,
       rx: 12,
       ry: -34,
       manual: false,
@@ -50,18 +48,40 @@ export default class HomeTecnoLogica extends Component {
     };
   }
   componentDidMount() {
-    this.onScroll = (e) => {
-      const t = e && e.target && e.target.scrollTop ? e.target.scrollTop : 0;
+    // El scroll NO toca el estado de React: se escribe una vez por cuadro (requestAnimationFrame)
+    // en <html> como variable CSS (--ht-hero-p) y atributos (data-ht-scrolled, data-ht-hero-far).
+    // Encabezado.jsx, Inicio.jsx y styles.css reaccionan solo con CSS.
+    this.scrollRaf = 0;
+    this.scrollT = null;
+    this.lastHp = -1;
+    this.lastSc = null;
+    this.applyScroll = () => {
+      this.scrollRaf = 0;
+      const t = this.scrollT && this.scrollT.scrollTop ? this.scrollT.scrollTop : 0;
       const y = Math.max(
         window.scrollY || 0,
         (document.scrollingElement && document.scrollingElement.scrollTop) || 0,
         t,
       );
+      const root = document.documentElement;
       const sc = y > 60;
       const hp = Math.round(Math.min(1, Math.max(0, y / 380)) * 50) / 50;
-      if (sc !== this.state.scrolled || hp !== this.state.heroP) this.setState({ scrolled: sc, heroP: hp });
+      if (sc !== this.lastSc) {
+        this.lastSc = sc;
+        root.setAttribute('data-ht-scrolled', sc ? '1' : '0');
+      }
+      if (hp !== this.lastHp) {
+        this.lastHp = hp;
+        root.style.setProperty('--ht-hero-p', String(hp));
+        root.setAttribute('data-ht-hero-far', hp > 0.6 ? '1' : '0');
+      }
+    };
+    this.onScroll = (e) => {
+      this.scrollT = e && e.target && e.target.nodeType === 1 ? e.target : null;
+      if (!this.scrollRaf) this.scrollRaf = requestAnimationFrame(this.applyScroll);
     };
     window.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
+    this.applyScroll();
     this.onDragMove = (e) => {
       if (!this.drag) return;
       const dx = e.clientX - this.drag.x,
@@ -102,6 +122,7 @@ export default class HomeTecnoLogica extends Component {
   }
   componentWillUnmount() {
     window.removeEventListener('scroll', this.onScroll, { capture: true });
+    if (this.scrollRaf) cancelAnimationFrame(this.scrollRaf);
     clearInterval(this.timer);
     window.removeEventListener('pointermove', this.onDragMove);
     window.removeEventListener('wheel', this.onWheelLock, { capture: true });
@@ -313,7 +334,6 @@ export default class HomeTecnoLogica extends Component {
       this.drag = null;
       this.setState({ manual: false, dragging: false, rx: 12, ry: -34 });
     };
-    const p = this.state.heroP;
     return {
       ...out,
       hlLeave: () => this.setState({ hl: -1 }),
@@ -326,8 +346,6 @@ export default class HomeTecnoLogica extends Component {
       heroTextOp: '1',
       heroTextBlur: '0px',
       heroTextY: '0px',
-      heroTextPe: p > 0.6 ? 'none' : 'auto',
-      spaceOp: String(0.8 + p * 0.2),
       phoneShift: 'none',
       phoneSpread: this.state.phoneOpen ? '1' : '0',
       phoneOpenAria: this.state.phoneOpen ? 'true' : 'false',
@@ -988,13 +1006,6 @@ export default class HomeTecnoLogica extends Component {
       ...this.bookVals(accent, goQuote),
       mY: this.state.mY,
       mH: this.state.mH,
-      tabPad: this.state.scrolled ? '6px' : '8px 8px 24px',
-      tabRadius: this.state.scrolled ? '999px' : '30px 30px 0 0',
-      tabBg: this.state.scrolled ? 'rgba(17,28,48,.78)' : '#111C30',
-      tabBorder: this.state.scrolled ? '1px solid rgba(150,170,200,.22)' : '1px solid transparent',
-      tabShadow: this.state.scrolled ? '0 12px 30px rgba(0,0,0,.45)' : 'none',
-      cornerOpacity: this.state.scrolled ? '0' : '1',
-      hdrMb: this.state.scrolled ? '2px' : '-32px',
       microChips: [
         {
           label: 'Sensores de huella',
