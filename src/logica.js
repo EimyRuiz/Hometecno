@@ -856,6 +856,8 @@ export default class HomeTecnoLogica extends Component {
           })),
           qNoModel: () => this.setState({ qModelIdx: -2 }),
           qNoModelOn: st.qModelIdx === -2 ? 'true' : 'false',
+          // Aviso "Modelo · gama" en el paso 1 de Cotizar: solo cuando hay un modelo del catálogo elegido
+          qAuto: !!pickedM,
           qPickedLabel: m,
           ...(() => {
             const otherIssue = st.qIssues.some((k) => (cfg.issues[k] || [])[0] === 'Otro');

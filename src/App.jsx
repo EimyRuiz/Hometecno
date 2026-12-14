@@ -156,7 +156,7 @@ export default class App extends HomeTecnoLogica {
                     data-ht-dialog="1"
                     aria-modal="true"
                     aria-label={v.dev.title}
-                    className="ht-devm"
+                    className="ht-devm ht-modal"
                     style={{
                       position: 'relative',
                       width: 'min(760px,100%)',
@@ -171,7 +171,6 @@ export default class App extends HomeTecnoLogica {
                       border: '1px solid rgba(190,210,235,.2)',
                       boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.6)',
                     }}
-                    className="ht-modal"
                   >
                     <img
                       src={v.dev.img}

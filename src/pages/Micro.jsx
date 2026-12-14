@@ -139,7 +139,6 @@ export default function Micro({ v }) {
                   background: 'rgba(150,170,200,.05)',
                   border: '1px solid rgba(255,255,255,.2)',
                   boxSizing: 'border-box',
-                  width: '100%',
                   objectFit: 'cover',
                   display: 'block',
                 }}

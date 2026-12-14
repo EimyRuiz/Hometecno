@@ -50,13 +50,13 @@ html, body { overflow-x: clip; }
 .ht-tab-bg{inset:-1px;border-radius:30px 30px 0 0;background:#111C30}
 .ht-tab-pill{inset:1px 1px 17px;border-radius:999px;background:rgba(17,28,48,.78);border:1px solid rgba(150,170,200,.22);box-shadow:0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(6px) scale(.97)}
 /* Estado unido (también es el destino al volver arriba) */
-.ht-tab-bg,.ht-tabline,.ht-corner{transition:opacity 0s linear .2s}
+.ht-tab-bg,.ht-tabline,.ht-corner,.ht-tab-leg,.ht-hero-ear{transition:opacity 0s linear .2s}
 .ht-tab-pill{transition:transform .2s ease-out,opacity 0s linear .2s}
 /* Estado flotante */
-.ht-hdr--float .ht-tab-bg,.ht-hdr--float .ht-tabline,.ht-hdr--float .ht-corner{opacity:0;transition:none}
+.ht-hdr--float .ht-tab-bg,.ht-hdr--float .ht-tabline,.ht-hdr--float .ht-corner,.ht-hdr--float .ht-tab-leg,.ht-hdr--float ~ div .ht-hero-ear{opacity:0;transition:none}
 .ht-hdr--float .ht-tab-pill{opacity:1;transform:none;transition:transform .2s ease-out,opacity 0s}
 /* En celular el menú es un desplegable con su propio fondo (reglas de max-width:900px) */
-@media (max-width:900px){.ht-tab-bg,.ht-tab-pill{display:none}}
+@media (max-width:900px){.ht-tab-bg,.ht-tab-pill,.ht-tab-leg,.ht-hero-ear{display:none}}
 @media (prefers-reduced-motion:reduce){.ht-tab-bg,.ht-tab-pill,.ht-tabline,.ht-corner,.ht-hdr--float .ht-tab-pill{transition:none}}
 /* Hero: el texto deja de recibir clics cuando ya casi salió de pantalla */
 .ht-hero-space{opacity:.8}
@@ -80,7 +80,7 @@ html, body { overflow-x: clip; }
    frente a 520u del celular, así que crece sin hacer más alto el hero. Tope por ancho: los chips necesitan
    ~500t y su columna mide ~(50vw - 100px). Nunca menor que --ht-u. */
 .ht-hero{--ht-u:1px;--ht-t:1px}
-@media (min-width:901px){.ht-hero{--ht-u:clamp(.75px,min(max(1px,100vw / 1200),(100vh - 260px - (var(--ht-hd,1px) - 1px) * 50) / 520),1.5px);--ht-t:max(var(--ht-u),min(var(--ht-u) * 1.35,(50vw - 100px) / 500))}}
+@media (min-width:901px){.ht-hero{--ht-u:clamp(.75px,min(max(1px,100vw / 1200),(100vh - 260px - (var(--ht-hd,1px) - 1px) * 50 - var(--ht-drop,0px)) / 520),1.5px);--ht-t:max(var(--ht-u),min(var(--ht-u) * 1.35,(50vw - 100px) / 500))}}
 /* Recuadro del 3D de Microelectrónica: 4:3 en celular; en escritorio alto fijo escalado (como el celular de Inicio)
    para que el hero quepa en pantalla. */
 .ht-hero-media{aspect-ratio:4/3}
@@ -88,5 +88,44 @@ html, body { overflow-x: clip; }
 /* Escala del contenido del encabezado (Encabezado.jsx): 1x en celular y hasta 1.22x en escritorio grande.
    Se define en el marco para que los heros la lean: el header crece ~50 * (escala - 1) px y eso se descuenta
    del alto disponible para el hero (ver --ht-u), así el hero sigue cabiendo en pantalla. */
-.ht-frame{--ht-hd:1px}
+.ht-frame{--ht-hd:1px;--ht-logo:1;--ht-nav:1;--ht-drop:0px}
 @media (min-width:901px){.ht-frame{--ht-hd:clamp(1px,100vw / 1536,1.22px)}}
+/* Logo +45%, menú y botones +17% y línea izquierda del hero 28px más abajo: solo desde 1280px. Por debajo
+   (901-1279px) el encabezado ya va justo de ancho y con el logo/menú más grandes se montaban. */
+@media (min-width:1280px){.ht-frame{--ht-logo:1.45;--ht-nav:1.17;--ht-drop:28px}}
+/* Logo y botones (Agendar/WhatsApp) centrados en vertical: mismo espacio arriba (borde del marco) y abajo
+   (línea del hero de su lado). Medidas en el flujo, con hd = --ht-hd:
+   - header arriba = marco + 16px - 43hd(nav-1) (NAV_GROW en Encabezado.jsx)
+   - línea derecha del hero = marco + 33px + 43hd; la izquierda está --ht-drop más abajo (+1px de borde)
+   - alto del logo = 52hd*logo + 2px; alto de los botones = 46hd*nav (Agendar: padding 24 + línea de 14px; es más alto que el círculo de WhatsApp)
+   desplazamiento = (espacio libre)/2 - posición natural. Solo transform: no mueve nada más. Al flotar
+   vuelven a su sitio (alineados con la píldora del menú) en los mismos 200ms. */
+@media (min-width:901px){
+  .ht-logo,.ht-hdr-r{transition:transform .2s ease-out}
+  .ht-logo{transform:translateY(calc((32px + 43 * var(--ht-hd) + var(--ht-drop) - 52 * var(--ht-hd) * var(--ht-logo)) / 2 - 16px + 43 * var(--ht-hd) * (var(--ht-nav) - 1)))}
+  .ht-hdr-r{transform:translateY(calc((33px + 43 * var(--ht-hd) - 46 * var(--ht-hd) * var(--ht-nav)) / 2 - 16px + 43 * var(--ht-hd) * (var(--ht-nav) - 1)))}
+  .ht-hdr--float .ht-logo,.ht-hdr--float .ht-hdr-r{transform:none}
+}
+@media (min-width:901px) and (prefers-reduced-motion:reduce){.ht-logo,.ht-hdr-r{transition:none}}
+
+/* ---- Borde superior del hero con dos alturas (solo escritorio, --ht-drop > 0) ----
+   Del lado del logo la línea del hero está --ht-drop más abajo; del lado de Agendar/WhatsApp queda igual.
+   - .ht-hero baja --ht-drop entero.
+   - .ht-hero-ear (dentro del hero) rellena desde el centro hasta el borde derecho a la altura de siempre,
+     con el mismo fondo y borde, y tapa el borde superior/esquina del hero bajado en ese tramo.
+   - En el nav: la esquina izquierda baja --ht-drop, .ht-tab-leg prolonga el borde izquierdo de la pestaña
+     hasta ella y .ht-tab-bg se alarga hacia abajo para tapar la línea del hero bajo el menú.
+   - Al flotar el nav, la "oreja" se oculta como las esquinas y el hero queda como tarjeta completa. */
+.ht-hero{margin-top:var(--ht-drop,0px)}
+.ht-hero-ear{position:absolute;left:50%;right:-1px;top:calc(-1px - var(--ht-drop,0px));height:calc(var(--ht-drop,0px) + 35px);box-sizing:border-box;background:#111C30;border-top:1px solid rgba(255,255,255,.2);border-right:1px solid rgba(255,255,255,.2);border-top-right-radius:32px;z-index:1;pointer-events:none}
+.ht-tab-leg{position:absolute;left:-1px;bottom:calc(43px - var(--ht-drop,0px));height:calc(var(--ht-drop,0px) + 1px);border-left:1.2px solid rgba(255,255,255,.26);pointer-events:none}
+@media (min-width:901px){.ht-tab-bg{bottom:min(-1px,calc(11px - var(--ht-drop,0px)))}}
+/* Reflejo del borde (como .ht-glass::after del hero) solo en los lados superior y derecho de la oreja: brillante
+   abajo, donde empalma con el reflejo del hero, y se apaga hacia arriba y por la curva. */
+.ht-hero-ear::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px 1.2px 0 0;pointer-events:none;background:linear-gradient(to top,rgba(255,255,255,.75) 0,rgba(255,255,255,.35) 45%,rgba(255,255,255,.08) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Etiqueta "SISTEMA EN LÍNEA": misma distancia a la línea derecha de siempre */
+.ht-hero-tag{top:calc(18px - var(--ht-drop,0px))}
+.ht-hdr--float ~ div .ht-hero-tag{top:18px}
+/* Celular 3D del hero de Inicio: en PC su lienzo sobresale 60 unidades arriba y abajo (en celular 20px),
+   y ht3d.js lo encuadra con menos margen: se ve ~25% más grande sin cambiar el alto del hero. */
+@media (min-width:901px){.ht-phone{--ht-ph-y:calc(60 * var(--ht-u,1px))}}

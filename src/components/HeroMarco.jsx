@@ -203,11 +203,10 @@ export default function HeroMarco({ id, codigo = 'LAB-01', pie, children }) {
         />
       </div>
       <div
-        className="ht-mono ht-fx"
+        className="ht-mono ht-fx ht-hero-tag"
         aria-hidden="true"
         style={{
           position: 'absolute',
-          top: '18px',
           right: '28px',
           display: 'flex',
           gap: '16px',
@@ -249,6 +248,8 @@ export default function HeroMarco({ id, codigo = 'LAB-01', pie, children }) {
       >
         {pie}
       </div>
+      {/* Lado derecho del borde superior, a la altura de siempre (el hero baja --ht-drop por el lado del logo) */}
+      <span className="ht-hero-ear" aria-hidden="true" />
       {children}
     </section>
   );

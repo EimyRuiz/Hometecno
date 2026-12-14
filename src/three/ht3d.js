@@ -92,6 +92,7 @@ function buildInternals() {
   ];
 }
 
+const DESK = window.matchMedia('(min-width: 901px)');
 function fitDist(camera, r, pad = 1.12) {
   const v = THREE.MathUtils.degToRad(camera.fov) / 2,
     h = Math.atan(Math.tan(v) * camera.aspect);
@@ -150,7 +151,12 @@ function runLoop(canvas, draw, dispose) {
 // `rt`: render target donde se va a dibujar de verdad. three.js compila una variante distinta del shader
 // si se dibuja directo en pantalla (con tone mapping) o en un render target (sin él, p. ej. con bloom):
 // precompilar con el destino equivocado no sirve y el primer cuadro vuelve a compilar todo de golpe.
+// Compilaciones en curso por renderer: liberar el renderer antes de que terminen hace que three.js
+// (checkMaterialsReady) lea programas ya borrados y lance "Cannot read properties of undefined (reading
+// 'isReady')", p. ej. al cambiar de página mientras el celular 3D aún se está preparando.
+const PENDING = new WeakMap();
 function compileAsyncTo(renderer, obj, camera, scene, rt) {
+  if (renderer.__htDead) return Promise.resolve(); // la escena ya se cerró: no se compila nada nuevo
   const prev = renderer.getRenderTarget();
   renderer.setRenderTarget(rt || null);
   let p;
@@ -160,7 +166,24 @@ function compileAsyncTo(renderer, obj, camera, scene, rt) {
     p = Promise.resolve();
   }
   renderer.setRenderTarget(prev);
-  return Promise.resolve(p).catch(() => {});
+  const done = Promise.resolve(p).catch(() => {});
+  let set = PENDING.get(renderer);
+  if (!set) PENDING.set(renderer, (set = new Set()));
+  set.add(done);
+  done.then(() => set.delete(done));
+  return done;
+}
+// Libera el renderer y su contexto WebGL (Chrome admite pocos a la vez), esperando primero a que
+// terminen las compilaciones pendientes.
+function releaseRenderer(renderer) {
+  renderer.__htDead = true;
+  const go = () => {
+    renderer.dispose();
+    renderer.forceContextLoss();
+  };
+  const set = PENDING.get(renderer);
+  if (set && set.size) Promise.all([...set]).then(go);
+  else go();
 }
 function precompile(renderer, camera, scene, parent, obj, hidden, rt = null) {
   parent.add(obj);
@@ -346,7 +369,8 @@ function mount(canvas) {
     let fitting = false;
     if (fitR) {
       const off = camera.position.clone().sub(controls.target);
-      const want = fitDist(camera, fitR, 1.15);
+      // En PC el celular llena más su lienzo (margen 1.0); en celular, el margen de siempre (1.15).
+      const want = fitDist(camera, fitR, DESK.matches ? 1.0 : 1.15);
       fitting = controls.target.distanceToSquared(fitC) > 1e-8 || Math.abs(want - off.length()) > 1e-4;
       if (fitting) {
         controls.target.lerp(fitC, 0.08);
@@ -369,8 +393,7 @@ function mount(canvas) {
   }
   runLoop(canvas, frame, () => {
     if (sz.ro) sz.ro.disconnect();
-    renderer.dispose();
-    renderer.forceContextLoss(); // libera el contexto WebGL (Chrome admite pocos a la vez)
+    releaseRenderer(renderer);
     controls.dispose();
   });
 }
@@ -926,8 +949,7 @@ function mountMicro(canvas) {
   }
   runLoop(canvas, frame, () => {
     if (sz.ro) sz.ro.disconnect();
-    renderer.dispose();
-    renderer.forceContextLoss(); // libera el contexto WebGL (Chrome admite pocos a la vez)
+    releaseRenderer(renderer);
     controls.dispose();
   });
 }

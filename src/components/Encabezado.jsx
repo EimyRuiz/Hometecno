@@ -2,7 +2,13 @@ import { Fragment } from 'react';
 
 // Escala del contenido del encabezado en escritorio (--ht-hd, ver .ht-frame en styles.css). En celular vale 1px.
 // La geometría que une la pestaña con el hero (padding inferior 24px, margen -32px, esquinas) NO se escala.
-const h = (px) => `calc(${px} * var(--ht-hd, 1px))`;
+// Logo y menú/botones tienen además su propio factor en escritorio (--ht-logo, --ht-nav en .ht-frame).
+const hl = (px) => `calc(${px} * var(--ht-hd, 1px) * var(--ht-logo, 1))`;
+const hn = (px) => `calc(${px} * var(--ht-hd, 1px) * var(--ht-nav, 1))`;
+// Alto de un enlace del menú = 2 * 11 (padding) + 14 * 1.5 (línea) = 43 unidades. Lo que crece el menú
+// (43 * (--ht-nav - 1)) se compensa subiendo el header: así el fondo de la pestaña, y con él la línea del
+// hero del lado derecho, se queda exactamente donde estaba.
+const NAV_GROW = 'calc(-43 * var(--ht-hd, 1px) * (var(--ht-nav, 1) - 1))';
 
 // Barra superior: logo, menú principal y botón de WhatsApp.
 // `v` trae todos los datos y funciones que calcula App (renderVals).
@@ -21,6 +27,7 @@ export default function Encabezado({ v }) {
           gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',
           alignItems: 'start',
           gap: '12px',
+          marginTop: NAV_GROW,
           // Alto, padding, top y margen fijos: al despegarse solo cambian transform/opacity (styles.css).
           marginBottom: '-32px',
         }}
@@ -36,7 +43,7 @@ export default function Encabezado({ v }) {
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            padding: `${h(4)} ${h(26)} ${h(4)} ${h(22)}`,
+            padding: `${hl(4)} ${hl(26)} ${hl(4)} ${hl(22)}`,
             borderRadius: '999px',
             background: 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
             backdropFilter: 'blur(8px)',
@@ -49,8 +56,8 @@ export default function Encabezado({ v }) {
             src="/assets/img/logo-hometecno.png"
             alt="HomeTecno, solución tecnológica para hogares"
             style={{
-              height: h(44),
-              width: h(166),
+              height: hl(44),
+              width: hl(166),
               objectFit: 'cover',
               objectPosition: 'left center',
               display: 'block',
@@ -67,7 +74,7 @@ export default function Encabezado({ v }) {
             isolation: 'isolate',
             display: 'flex',
             flexWrap: 'wrap',
-            gap: h(4),
+            gap: hn(4),
             padding: '8px 8px 24px',
             borderRadius: '30px 30px 0 0',
             border: '1px solid transparent',
@@ -76,6 +83,9 @@ export default function Encabezado({ v }) {
           {/* Dos fondos que se cruzan con opacity/transform: pestaña unida al hero y píldora flotante */}
           <span className="ht-tab-bg" aria-hidden="true" />
           <span className="ht-tab-pill" aria-hidden="true" />
+          {/* Tramo extra del borde izquierdo de la pestaña: baja hasta la esquina izquierda, que en escritorio
+              está --ht-drop más abajo que la derecha (el hero está más abajo del lado del logo). */}
+          <span className="ht-tab-leg" aria-hidden="true" />
           <span
             className="ht-tabline"
             aria-hidden="true"
@@ -97,7 +107,8 @@ export default function Encabezado({ v }) {
             style={{
               position: 'absolute',
               left: '-28px',
-              bottom: '12px',
+              // del lado del logo la unión con el hero está --ht-drop más abajo (solo escritorio)
+              bottom: 'calc(12px - var(--ht-drop, 0px))',
               width: '28px',
               height: '30px',
               background:
@@ -125,10 +136,11 @@ export default function Encabezado({ v }) {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: h(8),
-                  padding: `${h(11)} ${h(18)}`,
+                  gap: hn(8),
+                  padding: `${hn(11)} ${hn(18)}`,
                   borderRadius: '999px',
-                  fontSize: h(14),
+                  fontSize: hn(14),
+                  lineHeight: '1.5',
                   background: n.bg,
                   color: n.color,
                 }}
@@ -136,7 +148,7 @@ export default function Encabezado({ v }) {
                 <svg
                   width="17"
                   height="17"
-                  style={{ width: h(17), height: h(17) }}
+                  style={{ width: hn(17), height: hn(17) }}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -190,13 +202,13 @@ export default function Encabezado({ v }) {
             type="button"
             onClick={v.bkOpen}
             style={{
-              padding: `${h(12)} ${h(24)}`,
+              padding: `${hn(12)} ${hn(24)}`,
               border: '0',
               borderRadius: '999px',
               background: v.accent,
               color: '#14100c',
               fontWeight: '600',
-              fontSize: h(14),
+              fontSize: hn(14),
               cursor: 'pointer',
               fontFamily: 'inherit',
             }}
@@ -209,8 +221,8 @@ export default function Encabezado({ v }) {
             rel="noopener"
             aria-label="Escríbenos por WhatsApp"
             style={{
-              width: h(44),
-              height: h(44),
+              width: hn(44),
+              height: hn(44),
               borderRadius: '50%',
               background: '#F4F6FA',
               display: 'flex',
@@ -221,7 +233,7 @@ export default function Encabezado({ v }) {
             <svg
               width="24"
               height="24"
-              style={{ width: h(24), height: h(24) }}
+              style={{ width: hn(24), height: hn(24) }}
               viewBox="0 0 24 24"
               fill="none"
               stroke="#0B1220"

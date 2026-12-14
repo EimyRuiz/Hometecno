@@ -299,8 +299,6 @@ export default function ModalAgendar({ v }) {
                   style={{
                     width: '100%',
                     boxSizing: 'border-box',
-                    height: '46px',
-                    padding: '0 16px',
                     borderRadius: '12px',
                     border: '1px solid rgba(150,170,200,.25)',
                     background: 'rgba(8,13,24,0.55)',
@@ -422,7 +420,6 @@ export default function ModalAgendar({ v }) {
                         onClick={x.pick}
                         aria-pressed={x.on}
                         style={{
-                          padding: '9px 14px',
                           borderRadius: '12px',
                           fontSize: '13px',
                           cursor: 'pointer',

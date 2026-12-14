@@ -92,9 +92,11 @@ export default function Inicio({ v }) {
                 role="img"
                 style={{
                   position: 'absolute',
-                  inset: `-20px calc(-1 * ${PHONE_X})`,
+                  // Alto extra del lienzo: 20px en celular y más en PC (--ht-ph-y en styles.css),
+                  // así el celular 3D se ve más grande sin cambiar el alto del hero.
+                  inset: `calc(-1 * var(--ht-ph-y, 20px)) calc(-1 * ${PHONE_X})`,
                   width: `calc(100% + 2 * ${PHONE_X})`,
-                  height: 'calc(100% + 40px)',
+                  height: 'calc(100% + 2 * var(--ht-ph-y, 20px))',
                   display: 'block',
                   cursor: 'grab',
                   touchAction: 'pan-y',
