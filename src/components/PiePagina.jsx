@@ -15,8 +15,6 @@ export default function PiePagina({ v }) {
             padding: '14px 14px 14px 26px',
             borderRadius: '999px',
             background: 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
             border: '1px solid rgba(255,255,255,.2)',
           }}

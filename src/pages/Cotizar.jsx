@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import HeroMarco, { fl, ft, heroH1, heroDesc } from '../components/HeroMarco.jsx';
 
 // Cotizador por pasos: equipo, marca/modelo, falla(s) y precio estimado.
 // `v` trae todos los datos y funciones que calcula App (renderVals).
@@ -7,28 +8,15 @@ export default function Cotizar({ v }) {
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* COTIZAR · PORTADA (unida a la barra) */}
-        <section
-          className="ht-glass"
-          style={{
-            position: 'relative',
-            padding: '44px 44px 60px',
-            borderRadius: '32px',
-            border: '1px solid rgba(255,255,255,.2)',
-            background:
-              'linear-gradient(180deg,#111C30 0,#111C30 30px,rgba(11,18,32,0.86) 55%,rgba(11,18,32,0.72) 100%)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            boxShadow: '0 16px 40px rgba(0,0,0,.4)',
-          }}
-        >
-          <div className="ht-hero-in">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <HeroMarco codigo="COT-04" pie="COTIZACIÓN · SIN COMPROMISO">
+          <div className="ht-hero-in" style={{ position: 'relative' }}>
+            <div className="ht-hero-txt" style={{ position: 'relative', zIndex: '3', display: 'flex', flexDirection: 'column', gap: ft(18) }}>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
-                  fontSize: '12px',
+                  fontSize: ft(12),
                   letterSpacing: '4px',
                   color: '#c9d4e2',
                 }}
@@ -36,12 +24,12 @@ export default function Cotizar({ v }) {
                 <span style={{ width: '28px', height: '2px', background: v.accent }} />
                 COTIZA TU SERVICIO
               </div>
-              <h1 style={{ margin: '0', fontSize: '42px', lineHeight: '1.08', fontWeight: '800', color: '#F4F6FA' }}>
+              <h1 style={heroH1}>
                 Cotiza tu
                 <br />
                 <span style={{ color: v.accent }}>Reparación</span>
               </h1>
-              <p style={{ margin: '0', fontSize: '17px', color: '#c9d4e2', maxWidth: '460px' }}>
+              <p style={heroDesc}>
                 Cuéntanos qué le pasa a tu equipo y te enviamos precio y tiempo estimado, sin compromiso.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -52,11 +40,11 @@ export default function Cotizar({ v }) {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        padding: '9px 14px',
+                        padding: `${fl(9)} ${fl(14)}`,
                         borderRadius: '999px',
                         background: 'rgba(8,13,24,0.45)',
                         border: '1px solid rgba(150,170,200,.2)',
-                        fontSize: '13px',
+                        fontSize: fl(13),
                       }}
                     >
                       <svg
@@ -167,7 +155,7 @@ export default function Cotizar({ v }) {
             </svg>
             {'Respuesta en [TIEMPO DE RESPUESTA] '}
           </div>
-        </section>
+        </HeroMarco>
         {/* COTIZAR · FORMULARIO POR PASOS + RESUMEN */}
         <div
           className="ht-lab"
@@ -188,8 +176,6 @@ export default function Cotizar({ v }) {
               borderRadius: '32px',
               background:
                 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
               border: '1px solid rgba(255,255,255,.2)',
             }}
@@ -801,8 +787,6 @@ export default function Cotizar({ v }) {
                 borderRadius: '30px',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
               }}

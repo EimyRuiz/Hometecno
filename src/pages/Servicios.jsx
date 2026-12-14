@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import HeroMarco, { ft, heroH1Largo, heroDesc } from '../components/HeroMarco.jsx';
 
 // Página de servicios: portada, cifras, proceso, testimonios, FAQ y laboratorio.
 // `v` trae todos los datos y funciones que calcula App (renderVals).
@@ -7,42 +8,30 @@ export default function Servicios({ v }) {
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* SERVICIOS · PORTADA (unida a la barra) */}
-        <section
-          id="servicios-top"
-          className="ht-glass"
-          style={{
-            position: 'relative',
-            padding: '44px',
-            borderRadius: '32px',
-            border: '1px solid rgba(255,255,255,.2)',
-            background:
-              'linear-gradient(180deg,#111C30 0,#111C30 30px,rgba(11,18,32,0.86) 55%,rgba(11,18,32,0.72) 100%)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            boxShadow: '0 16px 40px rgba(0,0,0,.4)',
-          }}
-        >
+        <HeroMarco id="servicios-top" codigo="SERV-02" pie="DISPLAY · VISORES · PUERTOS · BLINDAJES">
           <div
             className="ht-svc"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '16px' }}
+            style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '16px' }}
           >
             <div
-              className="ht-svc-txt"
+              className="ht-svc-txt ht-hero-txt"
               style={{
+                position: 'relative',
+                zIndex: '3',
                 gridColumn: 'span 2',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
-                gap: '16px',
+                gap: ft(18),
                 paddingRight: '12px',
               }}
             >
-              <h1 style={{ margin: '0', fontSize: '40px', lineHeight: '1.08', fontWeight: '800', color: '#F4F6FA' }}>
+              <h1 style={heroH1Largo}>
                 Nuestros Servicios
                 <br />
                 <span style={{ color: v.accent }}>Especializados</span>
               </h1>
-              <p style={{ margin: '0', fontSize: '17px', color: '#c9d4e2', maxWidth: '440px' }}>
+              <p style={heroDesc}>
                 Reparación y microelectrónica de alta precisión para dispositivos móviles.
               </p>
             </div>
@@ -558,7 +547,7 @@ export default function Servicios({ v }) {
               </span>
             </div>
           </div>
-        </section>
+        </HeroMarco>
         {/* SERVICIOS · CIFRAS */}
         <div className="ht-g4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '8px' }}>
           {(v.stats || []).map((st, i_st) => (
@@ -573,8 +562,6 @@ export default function Servicios({ v }) {
                   borderRadius: st.radius,
                   background:
                     'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                  backdropFilter: 'blur(16px)',
-                  WebkitBackdropFilter: 'blur(16px)',
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                   border: '1px solid rgba(255,255,255,.2)',
                 }}
@@ -651,8 +638,6 @@ export default function Servicios({ v }) {
                     borderRadius: '26px',
                     background:
                       'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                    backdropFilter: 'blur(16px)',
-                    WebkitBackdropFilter: 'blur(16px)',
                     boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                     border: '1px solid rgba(255,255,255,.2)',
                   }}
@@ -722,8 +707,6 @@ export default function Servicios({ v }) {
                     borderRadius: '26px',
                     background:
                       'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                    backdropFilter: 'blur(16px)',
-                    WebkitBackdropFilter: 'blur(16px)',
                     boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                     border: '1px solid rgba(255,255,255,.2)',
                   }}
@@ -894,8 +877,6 @@ export default function Servicios({ v }) {
                 overflow: 'hidden',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
               }}
@@ -951,8 +932,6 @@ export default function Servicios({ v }) {
               borderRadius: '28px',
               background:
                 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
               border: '1px solid rgba(31,95,168,0.63)',
               boxShadow: '0 0 30px rgba(31,95,168,0.17)',

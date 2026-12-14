@@ -1,4 +1,8 @@
 import { Fragment } from 'react';
+import HeroMarco, { HeroChips, fl, ft, heroH1, heroSub } from '../components/HeroMarco.jsx';
+
+// Cuánto sobresale el canvas 3D a cada lado de su columna: 10px a escala 1, hasta 40px a escala 1.5.
+const PHONE_X = 'max(10px, calc((var(--ht-u, 1px) - 1px) * 60 + 10px))';
 
 // Página de inicio: hero 3D, servicios, por qué HomeTecno, FAQ y formulario.
 // `v` trae todos los datos y funciones que calcula App (renderVals).
@@ -7,169 +11,7 @@ export default function Inicio({ v }) {
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* 2. HERO (órgano con mordida abajo a la derecha) */}
-        <section
-          id="inicio"
-          className="ht-glass"
-          style={{
-            position: 'relative',
-            padding: '44px 44px 64px',
-            borderRadius: '32px',
-            border: '1px solid rgba(255,255,255,.2)',
-            background:
-              'linear-gradient(180deg,#111C30 0,#111C30 30px,rgba(11,18,32,0.86) 55%,rgba(11,18,32,0.72) 100%)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            boxShadow: '0 16px 40px rgba(0,0,0,.4)',
-          }}
-        >
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              inset: '0',
-              borderRadius: '32px',
-              pointerEvents: 'none',
-              opacity: 'calc(0.8 + var(--ht-hero-p, 0) * 0.2)',
-              background:
-                'radial-gradient(circle at 20% 30%,rgba(255,154,77,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 18%,rgba(201,212,226,.8) 0 1px,transparent 1.5px),radial-gradient(circle at 85% 70%,rgba(255,154,77,.8) 0 1.5px,transparent 2px),radial-gradient(circle at 40% 85%,rgba(201,212,226,.7) 0 1px,transparent 1.5px),radial-gradient(ellipse at 72% 50%,rgba(31,95,168,0.49),transparent 60%)',
-              overflow: 'hidden',
-            }}
-          >
-            <svg
-              viewBox="0 0 1000 600"
-              preserveAspectRatio="none"
-              width="100%"
-              height="100%"
-              style={{ position: 'absolute', inset: '0' }}
-              fill="none"
-            ></svg>
-          </div>
-          <div
-            aria-hidden="true"
-            className="ht-herobg"
-            style={{
-              position: 'absolute',
-              inset: '0',
-              borderRadius: '32px',
-              pointerEvents: 'none',
-              overflow: 'hidden',
-              zIndex: '0',
-              WebkitMaskImage: 'radial-gradient(ellipse 60% 75% at 72% 50%,#000 0,rgba(0,0,0,.55) 45%,transparent 80%)',
-              maskImage: 'radial-gradient(ellipse 60% 75% at 72% 50%,#000 0,rgba(0,0,0,.55) 45%,transparent 80%)',
-            }}
-          >
-            <svg width="100%" height="100%" style={{ position: 'absolute', inset: '0' }}>
-              <defs>
-                <pattern id="htHex" width="38.1" height="66" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M38.1 33.0 L19.1 44.0 L0.0 33.0 L-0.0 11.0 L19.1 0.0 L38.1 11.0Z"
-                    fill="none"
-                    stroke="rgba(90,160,240,.13)"
-                    strokeWidth="1"
-                  />
-                  <path
-                    d="M38.1 33.0 L19.1 44.0 L0.0 33.0 L-0.0 11.0 L19.1 0.0 L38.1 11.0Z"
-                    transform="translate(19.1 33.0)"
-                    fill="none"
-                    stroke="rgba(90,160,240,.13)"
-                    strokeWidth="1"
-                  />
-                  <path
-                    d="M38.1 33.0 L19.1 44.0 L0.0 33.0 L-0.0 11.0 L19.1 0.0 L38.1 11.0Z"
-                    transform="translate(-19.1 33.0)"
-                    fill="none"
-                    stroke="rgba(90,160,240,.13)"
-                    strokeWidth="1"
-                  />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#htHex)" />
-            </svg>
-            <span
-              style={{
-                position: 'absolute',
-                left: '62%',
-                top: '50%',
-                width: '520px',
-                height: '520px',
-                margin: '-260px 0 0 -260px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle,rgba(31,95,168,.22),transparent 65%)',
-              }}
-            />
-            <span
-              className="ht-orbit"
-              style={{
-                position: 'absolute',
-                left: '62%',
-                top: '50%',
-                width: '440px',
-                height: '440px',
-                margin: '-220px 0 0 -220px',
-                borderRadius: '50%',
-                border: '1px dashed rgba(90,160,240,.16)',
-              }}
-            />
-            <span
-              style={{
-                position: 'absolute',
-                left: '62%',
-                top: '50%',
-                width: '600px',
-                height: '600px',
-                margin: '-300px 0 0 -300px',
-                borderRadius: '50%',
-                border: '1px solid rgba(90,160,240,.08)',
-              }}
-            />
-          </div>
-          <div
-            className="ht-mono ht-fx"
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              top: '18px',
-              right: '28px',
-              display: 'flex',
-              gap: '16px',
-              fontSize: '10px',
-              letterSpacing: '2px',
-              color: '#1F5FA8',
-              opacity: '.8',
-              zIndex: '2',
-            }}
-          >
-            <span>
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  background: '#3ddc84',
-                  marginRight: '6px',
-                  animation: 'htBlink 1.4s infinite',
-                }}
-              />
-              SISTEMA EN LÍNEA
-            </span>
-            <span>// LAB-01</span>
-          </div>
-          <div
-            className="ht-mono"
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              left: '44px',
-              bottom: '22px',
-              fontSize: '10px',
-              letterSpacing: '2px',
-              color: 'rgba(31,95,168,0.84)',
-              zIndex: '2',
-            }}
-          >
-            DIAGNÓSTICO · MICROSOLDADURA · CALIBRACIÓN
-          </div>
+        <HeroMarco id="inicio" codigo="LAB-01" pie="DIAGNÓSTICO · MICROSOLDADURA · CALIBRACIÓN">
           <div className="ht-hero-in" style={{ position: 'relative' }}>
             <div
               className="ht-hero-txt"
@@ -178,89 +20,28 @@ export default function Inicio({ v }) {
                 zIndex: '3',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '18px',
+                gap: ft(18),
                 opacity: v.heroTextOp,
                 filter: `blur(${v.heroTextBlur})`,
                 transform: `translateY(${v.heroTextY})`,
                 transition: 'opacity .15s linear',
               }}
             >
-              <h1
-                style={{
-                  margin: '0',
-                  fontSize: '48px',
-                  lineHeight: '1.05',
-                  fontWeight: '800',
-                  color: '#F4F6FA',
-                  letterSpacing: '-.5px',
-                }}
-              >
+              <h1 style={heroH1}>
                 Reparación
                 <br />
                 {'de '}
                 <span style={{ color: v.accent }}>Tecnología</span>
               </h1>
-              <p style={{ margin: '-4px 0 10px', fontSize: '20px', color: '#F4F6FA' }}>Hometecno Colombia</p>
-              <div
-                className="ht-chips"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
-                  gap: '12px',
-                  maxWidth: '500px',
-                }}
-              >
-                {(v.heroChips || []).map((c, i_c) => (
-                  <Fragment key={i_c}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        minHeight: '48px',
-                        boxSizing: 'border-box',
-                        padding: '10px 16px',
-                        borderRadius: '14px',
-                        background:
-                          'linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(8,13,24,0.5)',
-                        border: '1px solid rgba(190,210,235,.22)',
-                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.08)',
-                      }}
-                    >
-                      <span style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.2' }}>
-                        <span style={{ fontSize: '14px', color: '#F4F6FA' }}>{c.label}</span>
-                        {c.sub && (
-                          <>
-                            <span style={{ fontSize: '10px', color: '#a9b6c8' }}>{c.sub}</span>
-                          </>
-                        )}
-                      </span>
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#a9b6c8"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        style={{ flex: 'none' }}
-                      >
-                        <path d={c.icon} />
-                      </svg>
-                    </div>
-                  </Fragment>
-                ))}
-              </div>
+              <p style={heroSub}>Hometecno Colombia</p>
+              <HeroChips items={v.heroChips} />
             </div>
             <div
               className="ht-phone"
               style={{
                 position: 'relative',
                 zIndex: '1',
-                height: '520px',
+                height: fl(520),
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -275,15 +56,14 @@ export default function Inicio({ v }) {
                   position: 'absolute',
                   left: '50%',
                   top: '50%',
-                  width: '540px',
-                  height: '540px',
-                  margin: '-270px 0 0 -270px',
+                  width: fl(540),
+                  height: fl(540),
+                  margin: `calc(${fl(540)} / -2) 0 0 calc(${fl(540)} / -2)`,
                   borderRadius: '50%',
                   zIndex: '1',
                   pointerEvents: 'none',
                   background:
                     'radial-gradient(circle,rgba(235,242,255,.55) 0,rgba(150,195,255,.45) 25%,rgba(60,130,220,.4) 45%,rgba(31,95,168,.25) 62%,rgba(31,95,168,0) 74%)',
-                  filter: 'blur(28px)',
                   opacity: v.phoneOp,
                 }}
               />
@@ -293,36 +73,33 @@ export default function Inicio({ v }) {
                   position: 'absolute',
                   left: '50%',
                   top: '50%',
-                  width: '320px',
-                  height: '320px',
-                  margin: '-160px 0 0 -160px',
+                  width: fl(320),
+                  height: fl(320),
+                  margin: `calc(${fl(320)} / -2) 0 0 calc(${fl(320)} / -2)`,
                   borderRadius: '50%',
                   zIndex: '1',
                   pointerEvents: 'none',
                   background: 'radial-gradient(circle,rgba(255,255,255,.6),rgba(200,225,255,0) 70%)',
-                  filter: 'blur(18px)',
                   opacity: v.phoneOp,
                 }}
               />
               <canvas
                 className="ht-3d"
                 data-ht-3d="1"
-                data-src="/assets/3d/phone.glb"
+                data-src="/assets/3d/phone-opt.glb"
                 data-spread={v.phoneSpread}
                 aria-label="Modelo 3D de un celular. Arrastra para girarlo."
                 role="img"
                 style={{
                   position: 'absolute',
-                  inset: '-20px -10px',
-                  width: 'calc(100% + 20px)',
+                  inset: `-20px calc(-1 * ${PHONE_X})`,
+                  width: `calc(100% + 2 * ${PHONE_X})`,
                   height: 'calc(100% + 40px)',
                   display: 'block',
                   cursor: 'grab',
                   touchAction: 'pan-y',
                   zIndex: '2',
-                  filter: `blur(${v.phoneBlur})`,
                   opacity: v.phoneOp,
-                  transition: 'filter .15s linear,opacity .15s linear',
                 }}
               />
               <img
@@ -337,9 +114,7 @@ export default function Inicio({ v }) {
                   WebkitMaskImage: 'radial-gradient(ellipse 56% 56% at 50% 50%,#000 60%,transparent 100%)',
                   maskImage: 'radial-gradient(ellipse 56% 56% at 50% 50%,#000 60%,transparent 100%)',
                   animation: 'htBob 6s ease-in-out infinite',
-                  filter: `blur(${v.phoneBlur})`,
                   opacity: v.phoneOp,
-                  transition: 'filter .15s linear,opacity .15s linear',
                 }}
               />
               <div
@@ -388,7 +163,7 @@ export default function Inicio({ v }) {
               </div>
             </div>
           </div>
-        </section>
+        </HeroMarco>
         {/* 01 SERVICIOS */}
         <div className="ht-sec">
           <div className="ht-sec-h">
@@ -415,8 +190,6 @@ export default function Inicio({ v }) {
                 borderRadius: '32px',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
               }}
@@ -900,8 +673,6 @@ export default function Inicio({ v }) {
                       borderRadius: '24px',
                       background:
                         'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
                       boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                       border: '1px solid rgba(255,255,255,.2)',
                     }}
@@ -1041,8 +812,6 @@ export default function Inicio({ v }) {
                 borderRadius: '32px',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
               }}
@@ -1094,8 +863,6 @@ export default function Inicio({ v }) {
                 borderRadius: '32px',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
               }}
@@ -1198,8 +965,6 @@ export default function Inicio({ v }) {
                 borderRadius: '32px',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
                 display: 'flex',

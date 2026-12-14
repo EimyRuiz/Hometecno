@@ -14,24 +14,22 @@ body{margin:0;background:#0B1220}
 h1,h2,h3{font-family:Saira,sans-serif;letter-spacing:.5px}
 h1{text-shadow:0 0 28px rgba(31,95,168,0.35)}
 .ht-glass{position:relative}
-.ht-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:conic-gradient(from var(--ht-a),transparent 0deg 320deg,rgba(255,255,255,.55) 342deg,transparent 360deg),linear-gradient(118deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.35) 6%,rgba(255,255,255,.07) 20%,rgba(255,255,255,.05) 55%,rgba(255,255,255,.4) 78%,rgba(255,255,255,.85) 83%,rgba(255,255,255,.18) 88%,rgba(255,255,255,.06) 100%),linear-gradient(300deg,rgba(255,255,255,.5) 0%,transparent 10%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:htSpin 14s linear infinite;z-index:0}
+.ht-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:conic-gradient(from var(--ht-a),transparent 0deg 320deg,rgba(255,255,255,.55) 342deg,transparent 360deg),linear-gradient(118deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.35) 6%,rgba(255,255,255,.07) 20%,rgba(255,255,255,.05) 55%,rgba(255,255,255,.4) 78%,rgba(255,255,255,.85) 83%,rgba(255,255,255,.18) 88%,rgba(255,255,255,.06) 100%),linear-gradient(300deg,rgba(255,255,255,.5) 0%,transparent 10%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:htSpin 14s linear infinite paused;z-index:0}
 @keyframes htSpin{to{--ht-a:360deg}}
-@keyframes htPulse{0%{stroke-dashoffset:600}100%{stroke-dashoffset:0}}
-@keyframes htScan{0%{transform:translateY(-10%);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(1100%);opacity:0}}
 @keyframes htBlink{0%,100%{opacity:1}50%{opacity:.25}}
 .ht-mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 [data-ht-dialog]{scrollbar-width:thin;scrollbar-color:rgba(255,122,26,.55) transparent}[data-ht-dialog]::-webkit-scrollbar{width:8px}[data-ht-dialog]::-webkit-scrollbar-track{background:transparent;margin:26px 0}[data-ht-dialog]::-webkit-scrollbar-thumb{background:rgba(255,122,26,.55);border-radius:8px}
-.ht-3d[data-ready="1"] ~ .ht-3d-fb{opacity:0 !important;visibility:hidden}.ht-3d[data-error]{display:none !important}.ht-3d:active{cursor:grabbing}
+/* Imagen de respaldo del 3D: oculta por defecto (sigue ocupando su espacio en el layout) y solo visible si el canvas falla (data-error) */.ht-3d-fb{visibility:hidden;animation-play-state:paused !important}.ht-3d[data-error] ~ .ht-3d-fb{visibility:visible;animation-play-state:running !important}.ht-3d[data-error]{display:none !important}.ht-3d:active{cursor:grabbing}
 .ht-sec{display:flex;flex-direction:column;gap:22px;margin-top:64px}.ht-sec-h{display:flex;align-items:center;gap:14px;font-family:"JetBrains Mono",monospace}.ht-sec-n{font-family:Saira,sans-serif;font-size:15px;font-weight:700;color:#FF7A1A;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,122,26,.45);background:rgba(255,122,26,.08)}.ht-sec-l{font-size:12px;letter-spacing:.28em;color:#c9d4e2;white-space:nowrap}.ht-sec-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(31,95,168,.95),rgba(31,95,168,.25) 60%,rgba(255,255,255,.04))}.ht-sec-t h2{margin:0;font-size:32px;line-height:1.15;font-weight:800;color:#F4F6FA}.ht-sec-t p{margin:8px 0 0;font-size:15px;color:#9fb0c3;max-width:560px}@media (max-width:560px){.ht-sec{margin-top:44px}.ht-sec-t h2{font-size:25px}}
 .ht-3d-glow{animation:htGlow 5s ease-in-out infinite}@keyframes htGlow{0%,100%{transform:scale(.92)}50%{transform:scale(1.06)}}
-.ht-card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,filter .45s}.ht-card.ht-glass::after{animation-play-state:paused}.ht-card.ht-glass:hover::after{animation-play-state:running}.ht-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;transition:background-position .9s ease}.ht-card:hover{transform:translateY(-10px) scale(1.035);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,122,26,.55),0 0 34px rgba(255,122,26,.28) !important}.ht-card:hover::before{background-position:-20% 0}.ht-card img{transition:filter .45s}.ht-card:hover img{filter:brightness(1.12) saturate(1.15)}.ht-card:focus-visible{outline:2px solid #FF7A1A;outline-offset:4px}
+.ht-card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,filter .45s}/* El brillo giratorio del borde anima una propiedad CSS que obliga a repintar todo el panel en cada cuadro: solo corre con hover/foco */.ht-glass:hover::after,.ht-glass:focus-within::after{animation-play-state:running}.ht-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;transition:background-position .9s ease}.ht-card:hover{transform:translateY(-10px) scale(1.035);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,122,26,.55),0 0 34px rgba(255,122,26,.28) !important}.ht-card:hover::before{background-position:-20% 0}.ht-card img{transition:filter .45s}.ht-card:hover img{filter:brightness(1.12) saturate(1.15)}.ht-card:focus-visible{outline:2px solid #FF7A1A;outline-offset:4px}
 .ht-orbit{animation:htOrbit 60s linear infinite}@keyframes htOrbit{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ht-orbit{animation:none}.ht-card:hover{transform:none}.ht-3d-glow{animation:none}.ht-glass::after{animation:none}.ht-fx *{animation:none !important}}
 
 a{color:#ff9a4d;text-decoration:none}a:hover{color:#ffb980}
 input,select,textarea,button{font-family:inherit}
 input::placeholder,textarea::placeholder{color:#8c9bb0}
-@keyframes htArmA{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}@keyframes htArmB{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}@keyframes htArmC{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}@keyframes htArmA2{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}@keyframes htArmB2{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}@keyframes htArmC2{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}@keyframes htArmD{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}@keyframes htArmD2{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}@keyframes htBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes htSpark{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
+@keyframes htBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes htFloat{0%,100%{transform:rotateX(14deg) rotateY(-38deg) rotateZ(3deg) translateY(0)}50%{transform:rotateX(9deg) rotateY(-28deg) rotateZ(1deg) translateY(-12px)}}
 .ht-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .ht-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -41,13 +39,54 @@ input::placeholder,textarea::placeholder{color:#8c9bb0}
 /* Evita que los adornos del hero (órbitas y brillo) generen scroll horizontal en celulares */
 html, body { overflow-x: clip; }
 
-/* Encabezado: el estado de scroll llega como html[data-ht-scrolled="1"] (logica.js, sin setState).
-   Solo cambian el fondo (.ht-tab-bg, posicionado en absoluto) y las esquinas; el nav conserva su tamaño. */
-.ht-tab-bg{position:absolute;inset:-1px;z-index:-1;pointer-events:none;border-radius:30px 30px 0 0;background:#111C30;border:1px solid transparent;box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:inset .3s ease,border-radius .3s ease,box-shadow .3s ease,background .3s ease,border-color .3s ease}
-html[data-ht-scrolled="1"] .ht-tab-bg{inset:1px 1px 17px;border-radius:999px;background:rgba(17,28,48,.78);border-color:rgba(150,170,200,.22);box-shadow:0 12px 30px rgba(0,0,0,.45)}
-.ht-tabline,.ht-corner{transition:opacity .2s}
-html[data-ht-scrolled="1"] .ht-tabline,html[data-ht-scrolled="1"] .ht-corner{opacity:0}
+/* Encabezado: logica.js pone .ht-hdr--float con classList al cruzar ~32px de scroll (sin setState).
+   La "unión" con el hero es el fondo .ht-tab-bg + la línea .ht-tabline + las esquinas .ht-corner del nav,
+   que tapan el borde superior del hero. El nav nunca cambia top, padding ni alto.
+   - Al flotar: la unión se oculta AL INSTANTE (el hero queda como tarjeta completa) y la píldora
+     aparece al instante y solo se desliza con transform en 200ms.
+   - Al volver arriba: primero la píldora regresa (200ms) y AL FINAL reaparece la unión, de golpe
+     (transition-delay .2s, sin fundido). */
+.ht-tab-bg,.ht-tab-pill{position:absolute;z-index:-1;pointer-events:none}
+.ht-tab-bg{inset:-1px;border-radius:30px 30px 0 0;background:#111C30}
+.ht-tab-pill{inset:1px 1px 17px;border-radius:999px;background:rgba(17,28,48,.78);border:1px solid rgba(150,170,200,.22);box-shadow:0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(6px) scale(.97)}
+/* Estado unido (también es el destino al volver arriba) */
+.ht-tab-bg,.ht-tabline,.ht-corner{transition:opacity 0s linear .2s}
+.ht-tab-pill{transition:transform .2s ease-out,opacity 0s linear .2s}
+/* Estado flotante */
+.ht-hdr--float .ht-tab-bg,.ht-hdr--float .ht-tabline,.ht-hdr--float .ht-corner{opacity:0;transition:none}
+.ht-hdr--float .ht-tab-pill{opacity:1;transform:none;transition:transform .2s ease-out,opacity 0s}
 /* En celular el menú es un desplegable con su propio fondo (reglas de max-width:900px) */
-@media (max-width:900px){.ht-tab-bg{display:none}}
+@media (max-width:900px){.ht-tab-bg,.ht-tab-pill{display:none}}
+@media (prefers-reduced-motion:reduce){.ht-tab-bg,.ht-tab-pill,.ht-tabline,.ht-corner,.ht-hdr--float .ht-tab-pill{transition:none}}
 /* Hero: el texto deja de recibir clics cuando ya casi salió de pantalla */
-html[data-ht-hero-far="1"] .ht-hero-txt{pointer-events:none}
+.ht-hero-space{opacity:.8}
+.ht-hero-txt.is-far{pointer-events:none}
+
+/* Ancho de la página. .ht-page envuelve todo y .ht-frame es el marco con el header, el hero, las secciones
+   y el pie: todas las secciones heredan este ancho, así quedan alineadas. */
+.ht-page{padding:28px 14px}
+.ht-frame{box-sizing:border-box;width:100%;max-width:1600px;margin:0 auto}
+/* Escritorio: el marco ocupa casi toda la pantalla, con 28px de margen a cada lado (tope de 1600px) */
+@media (min-width:901px){.ht-page{padding:28px 0}.ht-frame{max-width:min(1600px,100% - 56px)}}
+
+/* Movimiento reducido: corta todas las animaciones y transiciones, también las que van en línea en los JSX */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}}
+
+/* Escala de los heros (HeroMarco.jsx) (--ht-u = "1px escalado", lo usa Inicio.jsx).
+   Celular/tablet: 1px, igual que siempre. Escritorio: crece con el ancho (100vw/1200) pero nunca más de lo
+   que cabe a lo alto: el celular 3D mide 520u y el resto (barra, márgenes y padding) ~260px, así que
+   (100vh - 260px) / 520 es la escala con la que el hero completo entra en la ventana. Límites 0.75x a 1.5x. */
+/* --ht-t: escala del texto (título, subtítulo, chips). Es 1.35x la del hero: el texto mide ~335u de alto
+   frente a 520u del celular, así que crece sin hacer más alto el hero. Tope por ancho: los chips necesitan
+   ~500t y su columna mide ~(50vw - 100px). Nunca menor que --ht-u. */
+.ht-hero{--ht-u:1px;--ht-t:1px}
+@media (min-width:901px){.ht-hero{--ht-u:clamp(.75px,min(max(1px,100vw / 1200),(100vh - 260px - (var(--ht-hd,1px) - 1px) * 50) / 520),1.5px);--ht-t:max(var(--ht-u),min(var(--ht-u) * 1.35,(50vw - 100px) / 500))}}
+/* Recuadro del 3D de Microelectrónica: 4:3 en celular; en escritorio alto fijo escalado (como el celular de Inicio)
+   para que el hero quepa en pantalla. */
+.ht-hero-media{aspect-ratio:4/3}
+@media (min-width:901px){.ht-hero-media{aspect-ratio:auto;height:calc(480 * var(--ht-u,1px))}}
+/* Escala del contenido del encabezado (Encabezado.jsx): 1x en celular y hasta 1.22x en escritorio grande.
+   Se define en el marco para que los heros la lean: el header crece ~50 * (escala - 1) px y eso se descuenta
+   del alto disponible para el hero (ver --ht-u), así el hero sigue cabiendo en pantalla. */
+.ht-frame{--ht-hd:1px}
+@media (min-width:901px){.ht-frame{--ht-hd:clamp(1px,100vw / 1536,1.22px)}}

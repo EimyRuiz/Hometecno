@@ -48,13 +48,28 @@ export default class HomeTecnoLogica extends Component {
     };
   }
   componentDidMount() {
-    // El scroll NO toca el estado de React: se escribe una vez por cuadro (requestAnimationFrame)
-    // en <html> como variable CSS (--ht-hero-p) y atributos (data-ht-scrolled, data-ht-hero-far).
-    // Encabezado.jsx, Inicio.jsx y styles.css reaccionan solo con CSS.
+    // El scroll NO toca el estado de React: se escribe una vez por cuadro (requestAnimationFrame) y solo en
+    // los elementos que lo usan (nunca en <html>: una variable o atributo en la raíz obliga a recalcular el
+    // estilo de toda la página en cada cambio).
+    //  - .ht-hdr--float en el <header> (classList), al cruzar el umbral.
+    //  - opacidad de .ht-hero-space y clase .is-far en .ht-hero-txt (Inicio.jsx).
     this.scrollRaf = 0;
     this.scrollT = null;
     this.lastHp = -1;
     this.lastSc = null;
+    // Pone/quita la clase del nav flotante directo en el DOM. React no la pisa porque el
+    // className del <header> nunca cambia entre renders.
+    this.applyHdr = () => {
+      const hdr = document.getElementById('top');
+      if (hdr) hdr.classList.toggle('ht-hdr--float', !!this.lastSc);
+    };
+    this.applyHero = () => {
+      const hp = Math.max(0, this.lastHp);
+      const space = document.querySelector('.ht-hero-space');
+      if (space) space.style.opacity = String(0.8 + hp * 0.2);
+      const txt = document.querySelector('.ht-hero-txt');
+      if (txt) txt.classList.toggle('is-far', hp > 0.6);
+    };
     this.applyScroll = () => {
       this.scrollRaf = 0;
       const t = this.scrollT && this.scrollT.scrollTop ? this.scrollT.scrollTop : 0;
@@ -63,17 +78,17 @@ export default class HomeTecnoLogica extends Component {
         (document.scrollingElement && document.scrollingElement.scrollTop) || 0,
         t,
       );
-      const root = document.documentElement;
-      const sc = y > 60;
-      const hp = Math.round(Math.min(1, Math.max(0, y / 380)) * 50) / 50;
+      // Nav flotante: cambia solo al cruzar el umbral (~32px, justo antes de que el header sticky
+      // empiece a quedarse quieto sobre el hero, así la unión pestaña–hero nunca se ve desalineada).
+      const sc = y > 32;
       if (sc !== this.lastSc) {
         this.lastSc = sc;
-        root.setAttribute('data-ht-scrolled', sc ? '1' : '0');
+        this.applyHdr();
       }
+      const hp = Math.round(Math.min(1, Math.max(0, y / 380)) * 50) / 50;
       if (hp !== this.lastHp) {
         this.lastHp = hp;
-        root.style.setProperty('--ht-hero-p', String(hp));
-        root.setAttribute('data-ht-hero-far', hp > 0.6 ? '1' : '0');
+        this.applyHero();
       }
     };
     this.onScroll = (e) => {
@@ -107,23 +122,32 @@ export default class HomeTecnoLogica extends Component {
         if (atTop || atEnd) e.preventDefault();
       }
     };
-    window.addEventListener('wheel', this.onWheelLock, { passive: false, capture: true });
-    window.addEventListener('touchmove', this.onWheelLock, { passive: false, capture: true });
+    // wheel/touchmove NO pasivos solo mientras hay un modal abierto (ver syncWheelLock): si estuvieran
+    // siempre, el navegador esperaría al hilo principal en cada giro de la rueda antes de desplazar.
+    this.wheelLockOn = false;
+    this.syncWheelLock = () => {
+      const want = !!(this.state.bk || this.state.devOpen >= 0);
+      if (want === this.wheelLockOn) return;
+      this.wheelLockOn = want;
+      const fn = want ? 'addEventListener' : 'removeEventListener';
+      window[fn]('wheel', this.onWheelLock, { passive: false, capture: true });
+      window[fn]('touchmove', this.onWheelLock, { passive: false, capture: true });
+    };
+    this.syncWheelLock();
     window.addEventListener('pointermove', this.onDragMove);
     window.addEventListener('pointerup', this.onDragEnd);
-    const seq = [0, 1, 2, 0];
-    let k = 0;
-    this.timer = setInterval(() => {
-      if (this.state.hl < 0 && !this.state.phoneHover) {
-        k = (k + 1) % seq.length;
-        this.setState({ phase: seq[k] });
-      }
-    }, 2200);
+    // (Se quitó un setInterval que cada 2.2s hacía setState({ phase }) y re-renderizaba toda la App
+    // para calcular valores L0–L5 que ningún componente usa.)
+  }
+  componentDidUpdate() {
+    // Por si el <header> o el hero se volvieron a montar (p. ej. tras un cambio de vista): reaplica.
+    this.applyHdr();
+    this.applyHero();
+    this.syncWheelLock();
   }
   componentWillUnmount() {
     window.removeEventListener('scroll', this.onScroll, { capture: true });
     if (this.scrollRaf) cancelAnimationFrame(this.scrollRaf);
-    clearInterval(this.timer);
     window.removeEventListener('pointermove', this.onDragMove);
     window.removeEventListener('wheel', this.onWheelLock, { capture: true });
     window.removeEventListener('touchmove', this.onWheelLock, { capture: true });

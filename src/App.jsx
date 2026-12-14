@@ -17,11 +17,11 @@ export default class App extends HomeTecnoLogica {
     return (
       <>
         <div
+          className="ht-page"
           style={{
             position: 'relative',
             minHeight: '100vh',
             boxSizing: 'border-box',
-            padding: '28px 14px',
             fontFamily: 'Saira,system-ui,sans-serif',
             color: '#F4F6FA',
             background:
@@ -83,16 +83,15 @@ export default class App extends HomeTecnoLogica {
           </div>
           <div
             data-ht-root="1"
+            className="ht-frame"
             style={{
               position: 'relative',
               zIndex: '1',
-              maxWidth: '1160px',
-              margin: '0 auto',
               padding: '16px',
               borderRadius: '34px',
               background: 'rgba(11,18,32,0.3)',
-              backdropFilter: 'blur(6px)',
-              WebkitBackdropFilter: 'blur(14px)',
+              // Sin backdrop-filter: el marco envuelve toda la página (incluido el 3D) y el desenfoque de
+              // pantalla completa se recalculaba en cada cuadro del canvas y del scroll.
               border: '1px solid rgba(150,170,200,.14)',
               boxShadow: '0 30px 80px rgba(0,0,0,.5)',
               display: 'flex',

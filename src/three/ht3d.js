@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -9,9 +10,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const cache = {};
+// Un solo cargador para todos los modelos. MeshoptDecoder permite abrir .glb comprimidos con
+// meshopt (p. ej. con `gltf-transform optimize --compress meshopt`); los .glb sin comprimir cargan igual.
+const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function loadGLB(url) {
-  if (!cache[url])
-    cache[url] = new Promise((res, rej) => new GLTFLoader().load(url, (g) => res(g.scene), undefined, rej));
+  if (!cache[url]) cache[url] = new Promise((res, rej) => gltfLoader.load(url, (g) => res(g.scene), undefined, rej));
   return cache[url];
 }
 
@@ -94,6 +97,104 @@ function fitDist(camera, r, pad = 1.12) {
     h = Math.atan(Math.tan(v) * camera.aspect);
   return (r * pad) / Math.sin(Math.min(v, h));
 }
+// ---------- Bucle de render que solo corre con el canvas visible ----------
+// IntersectionObserver arranca/pausa el requestAnimationFrame: fuera de pantalla (o con la pestaña
+// oculta) no se programa ningún cuadro ni se mide el canvas, así el 3D no frena el scroll.
+const LIVE = new Set();
+function runLoop(canvas, draw, dispose) {
+  let raf = 0,
+    visible = false,
+    dead = false;
+  const tick = (t) => {
+    raf = 0;
+    if (dead) return;
+    if (!canvas.isConnected) return stop();
+    draw(t);
+    raf = requestAnimationFrame(tick);
+  };
+  const sync = () => {
+    const on = visible && !document.hidden && !dead;
+    if (on && !raf) raf = requestAnimationFrame(tick);
+    else if (!on && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      sync();
+    },
+    { rootMargin: '50px 0px' },
+  );
+  const entry = { canvas, stop };
+  function stop() {
+    if (dead) return;
+    dead = true;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    io.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    LIVE.delete(entry);
+    dispose();
+  }
+  io.observe(canvas);
+  document.addEventListener('visibilitychange', sync);
+  LIVE.add(entry);
+}
+
+// Compila los shaders del modelo SIN bloquear la página (KHR_parallel_shader_compile vía compileAsync).
+// En GPUs integradas (p. ej. Intel HD 520) compilar los ~30 materiales de golpe congelaba el hilo principal
+// ~7 s en el primer cuadro. `hidden` son grupos ocultos (capas internas) que también se precompilan para
+// que mostrarlos después no provoque otro congelamiento.
+// `rt`: render target donde se va a dibujar de verdad. three.js compila una variante distinta del shader
+// si se dibuja directo en pantalla (con tone mapping) o en un render target (sin él, p. ej. con bloom):
+// precompilar con el destino equivocado no sirve y el primer cuadro vuelve a compilar todo de golpe.
+function compileAsyncTo(renderer, obj, camera, scene, rt) {
+  const prev = renderer.getRenderTarget();
+  renderer.setRenderTarget(rt || null);
+  let p;
+  try {
+    p = renderer.compileAsync(obj, camera, scene); // la parte síncrona solo crea los programas
+  } catch (e) {
+    p = Promise.resolve();
+  }
+  renderer.setRenderTarget(prev);
+  return Promise.resolve(p).catch(() => {});
+}
+function precompile(renderer, camera, scene, parent, obj, hidden, rt = null) {
+  parent.add(obj);
+  const p = compileAsyncTo(renderer, parent === scene ? obj : parent, camera, scene, rt);
+  parent.remove(obj);
+  return p;
+}
+// Precompila los shaders de las pasadas de postproceso (bloom y salida), que no están en la escena.
+function precompilePasses(renderer, bloom, output, rt) {
+  const quad = new THREE.PlaneGeometry(2, 2);
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const toScene = (mats) => {
+    const sc = new THREE.Scene();
+    mats.filter(Boolean).forEach((m) => sc.add(new THREE.Mesh(quad, m)));
+    return sc;
+  };
+  // Las pasadas del bloom dibujan en render targets
+  const sBloom = toScene([bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial]);
+  // La pasada de salida dibuja en pantalla; se le ponen los mismos defines que se pondría ella sola
+  // en su primer render (OutputPass.render), para que no recompile.
+  output._outputColorSpace = renderer.outputColorSpace;
+  output._toneMapping = renderer.toneMapping;
+  output.material.defines = {};
+  if (THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer)
+    output.material.defines.SRGB_TRANSFER = '';
+  if (renderer.toneMapping === THREE.ACESFilmicToneMapping) output.material.defines.ACES_FILMIC_TONE_MAPPING = '';
+  output.material.needsUpdate = true;
+  const sOut = toScene([output.material]);
+  return Promise.all([
+    compileAsyncTo(renderer, sBloom, cam, sBloom, rt),
+    compileAsyncTo(renderer, sOut, cam, sOut, null),
+  ]);
+}
+
 function mount(canvas) {
   canvas.__ht = true;
   const url = canvas.getAttribute('data-src');
@@ -135,17 +236,23 @@ function mount(canvas) {
   controls.enablePan = false;
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 1.2;
+  controls.autoRotate = !REDUCED;
+  controls.autoRotateSpeed = 0.6; // giro automático más lento (antes 1.2)
   controls.minPolarAngle = Math.PI * 0.18;
   controls.maxPolarAngle = Math.PI * 0.82;
+  let interacting = false,
+    activeUntil = 0,
+    dirty = true;
   controls.addEventListener('start', () => {
     controls.autoRotate = false;
+    interacting = true;
     clearTimeout(canvas.__t);
   });
   controls.addEventListener('end', () => {
+    interacting = false;
+    activeUntil = performance.now() + 1500; // deja terminar la inercia (damping) a tasa completa
     canvas.__t = setTimeout(() => {
-      controls.autoRotate = true;
+      controls.autoRotate = !REDUCED;
     }, 3500);
   });
 
@@ -179,70 +286,93 @@ function mount(canvas) {
       g.position.set(0, -1.6, 0);
       g.add(body);
       g.add(fr);
-      tilt.add(g);
-      front = fr;
-      canvas.setAttribute('data-ready', '1');
+      return precompile(renderer, camera, scene, tilt, g, layers.map(([l]) => l)).then(() => {
+        tilt.add(g);
+        front = fr;
+        fitR = 0;
+        dirty = true;
+        canvas.setAttribute('data-ready', '1');
+      });
     })
     .catch((e) => {
       canvas.setAttribute('data-error', String((e && e.message) || e));
     });
 
   let spread = 0,
-    alive = true,
     fitN = 0,
-    fitR = 0;
+    fitR = 0,
+    lastDraw = -1;
   const fitC = new THREE.Vector3();
+  const sz = watchSize(canvas);
   function size() {
+    if (!sz.dirty) return false;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h) return false;
+    sz.dirty = false;
     const pr = renderer.getPixelRatio();
     if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      return true;
     }
+    return false;
   }
   function frame(t) {
-    if (!alive) return;
-    if (!canvas.isConnected) {
-      alive = false;
-      renderer.dispose();
-      controls.dispose();
-      return;
-    }
-    requestAnimationFrame(frame);
-    const rr = canvas.getBoundingClientRect();
-    if (rr.bottom < -50 || rr.top > innerHeight + 50 || document.hidden) return;
-    size();
+    const resized = size();
     const target = canvas.getAttribute('data-spread') === '1' ? 1.7 : 0;
-    spread += (target - spread) * 0.07;
-    if (Math.abs(target - spread) < 0.001) spread = target;
-    if (front) front.position.z = (spread * 1.12) / 20;
-    layers.forEach(([g, k]) => {
-      g.visible = spread > 0.1;
-      g.position.z = spread * k;
-    });
-    // centra el conjunto mientras se despliega
-    tilt.position.z = -spread * 0.5;
-    holder.position.y = Math.sin(t / 1100) * 0.06;
-    if (front && fitN++ % 10 === 0) {
+    const spreading = spread !== target;
+    if (spreading) {
+      spread += (target - spread) * 0.07;
+      if (Math.abs(target - spread) < 0.001) spread = target;
+    }
+    if (spreading || dirty) {
+      if (front) front.position.z = (spread * 1.12) / 20;
+      layers.forEach(([g, k]) => {
+        g.visible = spread > 0.1;
+        g.position.z = spread * k;
+      });
+      // centra el conjunto mientras se despliega
+      tilt.position.z = -spread * 0.5;
+    }
+    // El encuadre (Box3 sobre ~65k triángulos) solo se recalcula mientras la forma cambia
+    if (front && (!fitR || spreading) && fitN++ % 10 === 0) {
       const bx = new THREE.Box3().setFromObject(tilt),
         sph = bx.getBoundingSphere(new THREE.Sphere());
       fitR = sph.radius;
       fitC.copy(sph.center);
     }
+    let fitting = false;
     if (fitR) {
-      controls.target.lerp(fitC, 0.08);
       const off = camera.position.clone().sub(controls.target);
       const want = fitDist(camera, fitR, 1.15);
-      off.setLength(off.length() + (want - off.length()) * 0.08);
-      camera.position.copy(controls.target).add(off);
+      fitting = controls.target.distanceToSquared(fitC) > 1e-8 || Math.abs(want - off.length()) > 1e-4;
+      if (fitting) {
+        controls.target.lerp(fitC, 0.08);
+        off.copy(camera.position).sub(controls.target);
+        off.setLength(off.length() + (want - off.length()) * 0.08);
+        camera.position.copy(controls.target).add(off);
+      }
     }
-    controls.update();
+    const active = dirty || resized || spreading || fitting || interacting || performance.now() < activeUntil;
+    if (!active) {
+      if (REDUCED || scrolling()) return; // nada se mueve (o se está haciendo scroll): no se dibuja
+      if (lastDraw >= 0 && t - lastDraw < AMBIENT_MS) return;
+    }
+    const dt = lastDraw < 0 ? 1 / 60 : Math.min(0.1, (t - lastDraw) / 1000);
+    lastDraw = t;
+    dirty = false;
+    holder.position.y = REDUCED ? 0 : Math.sin(t / 1100) * 0.06;
+    controls.update(dt); // con dt el auto-giro mantiene su velocidad aunque se dibuje a 30 fps
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(frame);
+  runLoop(canvas, frame, () => {
+    if (sz.ro) sz.ro.disconnect();
+    renderer.dispose();
+    renderer.forceContextLoss(); // libera el contexto WebGL (Chrome admite pocos a la vez)
+    controls.dispose();
+  });
 }
 
 // ---------- Escena de microelectrónica (tel.glb) ----------
@@ -258,7 +388,29 @@ function canvasTex(w, h, draw, srgb = true) {
   return t;
 }
 const LITE = typeof matchMedia === 'function' && matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-const PR = () => Math.min(LITE ? 1.25 : 2, window.devicePixelRatio || 1);
+// Tope de resolución: en pantallas 2x/3x el costo de pintar crece con el cuadrado; 1.5 se ve igual de nítido.
+const PR = () => Math.min(LITE ? 1.25 : 1.5, window.devicePixelRatio || 1);
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Movimiento solo "ambiental" (auto-giro, flotado, chispas): se dibuja a ~30 fps. Con interacción,
+// despliegue o reencuadre se dibuja a la tasa completa. Sin nada que mover, no se dibuja.
+const AMBIENT_MS = 33;
+// Mientras la página se está desplazando, el movimiento ambiental se congela (el canvas conserva su último
+// cuadro): en GPUs integradas el 3D y el scroll compiten por la GPU y el scroll se ve a saltos.
+let lastScrollAt = -1e9;
+if (typeof window !== 'undefined')
+  window.addEventListener('scroll', () => (lastScrollAt = performance.now()), { passive: true, capture: true });
+const scrolling = () => performance.now() - lastScrollAt < 180;
+// Marca el tamaño como pendiente solo cuando el canvas cambia (sin leer clientWidth en cada cuadro).
+function watchSize(canvas) {
+  const st = { dirty: true, ro: null };
+  if (typeof ResizeObserver === 'function') {
+    st.ro = new ResizeObserver(() => {
+      st.dirty = true;
+    });
+    st.ro.observe(canvas);
+  }
+  return st;
+}
 function rnd(seed) {
   let x = seed;
   return () => {
@@ -553,12 +705,19 @@ function mountMicro(canvas) {
   controls.dampingFactor = 0.08;
   controls.minPolarAngle = 0.3;
   controls.maxPolarAngle = 1.4;
-  let user = false;
+  let user = false,
+    interacting = false,
+    activeUntil = 0,
+    dirty = true,
+    lastDraw = -1;
   controls.addEventListener('start', () => {
     user = true;
+    interacting = true;
     clearTimeout(canvas.__t);
   });
   controls.addEventListener('end', () => {
+    interacting = false;
+    activeUntil = performance.now() + 1500;
     canvas.__t = setTimeout(() => {
       user = false;
     }, 4000);
@@ -568,7 +727,19 @@ function mountMicro(canvas) {
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 384), 0.85, 0.5, 1.0);
   composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  const output = new OutputPass();
+  composer.addPass(output);
+  // Con bloom la escena se dibuja en un render target del composer; en LITE (celular) va directo a pantalla.
+  const sceneRT = LITE ? null : composer.renderTarget1;
+  // No se dibuja nada hasta tener compilados (sin bloquear) los shaders de la escena y del postproceso.
+  let shadersReady = false;
+  Promise.all([
+    compileAsyncTo(renderer, scene, camera, scene, sceneRT),
+    LITE ? null : precompilePasses(renderer, bloom, output, sceneRT),
+  ]).then(() => {
+    shadersReady = true;
+    dirty = true;
+  });
 
   const anim = { sparks: [], beams: [], laser: null, impact: null, ring: null, glass: null };
   const fit = { sphere: null };
@@ -651,6 +822,7 @@ function mountMicro(canvas) {
           o.material = m;
         }
       });
+      return precompile(renderer, camera, scene, scene, root, [], sceneRT).then(() => {
       scene.add(root);
       root.updateMatrixWorld(true);
       const bx = new THREE.Box3();
@@ -663,17 +835,21 @@ function mountMicro(canvas) {
       base.theta = 0.08;
       base.phi = THREE.MathUtils.degToRad(60);
       refit();
+      dirty = true;
       canvas.setAttribute('data-ready', '1');
+      });
     })
     .catch((e) => {
       canvas.setAttribute('data-error', String((e && e.message) || e));
     });
 
-  let alive = true;
+  const sz = watchSize(canvas);
   function size() {
+    if (!sz.dirty) return false;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h) return false;
+    sz.dirty = false;
     const pr = renderer.getPixelRatio();
     if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) {
       renderer.setSize(w, h, false);
@@ -681,7 +857,9 @@ function mountMicro(canvas) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       refit();
+      return true;
     }
+    return false;
   }
   const base = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
   function refit() {
@@ -693,28 +871,32 @@ function mountMicro(canvas) {
     scene.fog.far = base.radius + 7;
   }
   function frame(t) {
-    if (!alive) return;
-    if (!canvas.isConnected) {
-      alive = false;
-      renderer.dispose();
-      controls.dispose();
-      return;
-    }
-    requestAnimationFrame(frame);
-    const r = canvas.getBoundingClientRect();
-    if (r.bottom < -50 || r.top > innerHeight + 50 || document.hidden) return;
-    size();
-    const s = t / 1000;
+    if (!shadersReady) return;
+    const resized = size();
+    let settling = false;
     if (!user) {
-      // balanceo suave de cámara
+      // balanceo suave de cámara de vuelta al encuadre (solo mientras no haya llegado)
       const sp = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
       let dT = ((((base.theta - sp.theta + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
-      sp.theta += dT * 0.04;
-      sp.phi += (base.phi - sp.phi) * 0.04;
-      sp.radius += (base.radius - sp.radius) * 0.05;
-      camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
+      settling = Math.abs(dT) > 1e-4 || Math.abs(base.phi - sp.phi) > 1e-4 || Math.abs(base.radius - sp.radius) > 1e-4;
+      if (settling) {
+        sp.theta += dT * 0.04;
+        sp.phi += (base.phi - sp.phi) * 0.04;
+        sp.radius += (base.radius - sp.radius) * 0.05;
+        camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
+      }
     }
-    const flick = 0.75 + 0.25 * Math.sin(s * 40) * Math.sin(s * 13.7) + 0.15 * Math.random();
+    const active = dirty || resized || settling || interacting || performance.now() < activeUntil;
+    if (!active) {
+      if (REDUCED || scrolling()) return; // efectos quietos (o se está haciendo scroll): no se dibuja
+      if (lastDraw >= 0 && t - lastDraw < AMBIENT_MS) return;
+    }
+    // k: cuadros de 60 fps transcurridos, para que las partículas suban igual de rápido a 30 fps
+    const k60 = lastDraw < 0 ? 1 : Math.min(6, ((t - lastDraw) / 1000) * 60);
+    lastDraw = t;
+    dirty = false;
+    const s = REDUCED ? 0 : t / 1000;
+    const flick = 0.75 + 0.25 * Math.sin(s * 40) * Math.sin(s * 13.7) + (REDUCED ? 0.075 : 0.15 * Math.random());
     spark.intensity = 0.7 + flick * 0.4;
     if (anim.laser) anim.laser.material.color.setRGB(3.2 * flick, 1.1 * flick, 0.15);
     if (anim.impact) anim.impact.scale.setScalar(0.85 + flick * 0.35);
@@ -731,8 +913,8 @@ function mountMicro(canvas) {
     });
     if (anim.ring) anim.ring.rotation.y = s * 0.8;
     const pp = pGeo.attributes.position.array;
-    for (let i = 0; i < PN; i++) {
-      pp[i * 3 + 1] += 0.0025 + (i % 7) * 0.0004;
+    for (let i = 0; i < PN && !REDUCED; i++) {
+      pp[i * 3 + 1] += (0.0025 + (i % 7) * 0.0004) * k60;
       if (pp[i * 3 + 1] > 4.4) pp[i * 3 + 1] = -0.1;
     }
     pGeo.attributes.position.needsUpdate = true;
@@ -742,10 +924,19 @@ function mountMicro(canvas) {
     if (LITE) renderer.render(scene, camera);
     else composer.render();
   }
-  requestAnimationFrame(frame);
+  runLoop(canvas, frame, () => {
+    if (sz.ro) sz.ro.disconnect();
+    renderer.dispose();
+    renderer.forceContextLoss(); // libera el contexto WebGL (Chrome admite pocos a la vez)
+    controls.dispose();
+  });
 }
 
 function scan() {
+  // Libera las escenas cuyo canvas se quitó del DOM mientras estaban pausadas (fuera de pantalla)
+  LIVE.forEach((e) => {
+    if (!e.canvas.isConnected) e.stop();
+  });
   document.querySelectorAll('canvas[data-ht-3d]').forEach((c) => {
     if (!c.__ht) {
       try {

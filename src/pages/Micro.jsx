@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import HeroMarco, { HeroChips, ft, heroH1Largo, heroSub } from '../components/HeroMarco.jsx';
 
 // Página de microelectrónica: portada 3D, soluciones en placa, comparativa y proceso.
 // `v` trae todos los datos y funciones que calcula App (renderVals).
@@ -7,76 +8,23 @@ export default function Micro({ v }) {
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
         {/* MICRO · PORTADA (unida a la barra) */}
-        <section
-          className="ht-glass"
-          style={{
-            position: 'relative',
-            padding: '44px',
-            borderRadius: '32px',
-            border: '1px solid rgba(255,255,255,.2)',
-            background:
-              'linear-gradient(180deg,#111C30 0,#111C30 30px,rgba(11,18,32,0.86) 55%,rgba(11,18,32,0.72) 100%)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            boxShadow: '0 16px 40px rgba(0,0,0,.4)',
-          }}
-        >
-          <div className="ht-hero-in">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              <h1 style={{ margin: '0', fontSize: '42px', lineHeight: '1.08', fontWeight: '800', color: '#F4F6FA' }}>
+        <HeroMarco codigo="MICRO-03" pie="REBALLING · PISTAS · DESULFATACIÓN">
+          <div className="ht-hero-in" style={{ position: 'relative' }}>
+            <div className="ht-hero-txt" style={{ position: 'relative', zIndex: '3', display: 'flex', flexDirection: 'column', gap: ft(18) }}>
+              <h1 style={heroH1Largo}>
                 Laboratorio de
                 <br />
                 <span style={{ color: v.accent }}>Microelectrónica</span>
               </h1>
-              <p style={{ margin: '0', fontSize: '20px', color: '#c9d4e2' }}>Precisión a nivel de componente</p>
-              <div
-                className="ht-chips"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
-                  gap: '10px',
-                  maxWidth: '460px',
-                }}
-              >
-                {(v.microChips || []).map((m, i_m) => (
-                  <Fragment key={i_m}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '8px',
-                        padding: '12px 16px',
-                        borderRadius: '999px',
-                        background: 'rgba(8,13,24,0.45)',
-                        border: '1px solid rgba(150,170,200,.22)',
-                        fontSize: '14px',
-                      }}
-                    >
-                      {m.label}
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#9fb0c3"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d={m.icon} />
-                      </svg>
-                    </div>
-                  </Fragment>
-                ))}
-              </div>
+              <p style={heroSub}>Precisión a nivel de componente</p>
+              <HeroChips items={v.microChips} />
             </div>
             <div
+              className="ht-hero-media"
               style={{
                 position: 'relative',
+                zIndex: '1',
                 width: '100%',
-                aspectRatio: '4/3',
                 borderRadius: '24px',
                 overflow: 'hidden',
                 border: '1px solid rgba(255,255,255,.2)',
@@ -136,7 +84,7 @@ export default function Micro({ v }) {
               </span>
             </div>
           </div>
-        </section>
+        </HeroMarco>
         {/* MICRO · SOLUCIONES EN PLACA */}
         <div className="ht-sec-h" style={{ marginTop: '48px' }}>
           <span className="ht-sec-n">01</span>
@@ -177,8 +125,6 @@ export default function Micro({ v }) {
                 borderRadius: '26px',
                 background:
                   'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                 border: '1px solid rgba(255,255,255,.2)',
               }}
@@ -219,8 +165,6 @@ export default function Micro({ v }) {
                       borderRadius: '22px',
                       background:
                         'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
                       boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
                       border: '1px solid rgba(255,255,255,.2)',
                     }}
@@ -382,8 +326,6 @@ export default function Micro({ v }) {
               borderRadius: '999px',
               background:
                 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
               border: '1px solid rgba(150,170,200,.25)',
               fontSize: '14px',
@@ -409,8 +351,6 @@ export default function Micro({ v }) {
             padding: '34px',
             borderRadius: '30px',
             background: 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
             border: '1px solid rgba(255,255,255,.2)',
           }}
@@ -504,8 +444,6 @@ export default function Micro({ v }) {
               borderRadius: '28px',
               background:
                 'linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%),rgba(17,28,48,0.55)',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.35)',
               border: '1px solid rgba(255,255,255,.2)',
             }}
